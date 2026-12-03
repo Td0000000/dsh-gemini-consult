@@ -14,10 +14,12 @@ DeepSeek Harness (DSH) 插件：通过浏览器中已登录的 **Gemini 网页�
 - **只当问答参谋，不逆向、不反代、不接管**：不逆向 Gemini 内部接口，不提供 OpenAI 兼容代理；通过 `ego-browser` 模拟真实点击与输入，Gemini 回复仅作为参考文本返回给 DSH。
 - **参数实时从 Gemini 网页读取**：模型列表与思考等级均由插件在 `gemini.google.com` 页面实时读取，不在代码里写死；支持在设置页随时点击刷新。
 - **工具接口（`consult_gemini`）**：
-  - `action: "ask"`：发送问题与可选背景摘要 `context`，支持最多 5 个本地文件附件 `attachments`，支持覆盖本次对话模式（`default` / `new` / `continue` / 指定 URL）及模型/思考等级。
+  - `action: "ask"`：支持动态专家身份 `role`（填充 `{role}`，不传则回退 `defaultRole`）、纯客观事实约束 `context`（`{context}`）、已踩过的坑/已确认结论 `tried`（`{tried}`，防重复建议）、1~4 个独立工程判断问题 `question`（`{question}`）、最多 5 个本地文件附件 `attachments`，以及覆盖对话策略（`default` / `new` / `continue` / 指定 URL）与模型/思考等级。
   - `action: "list_options"`：返回当前网页实时可用的模型、思考等级及锁定对话状态。
 - **多种对话策略**：支持**按 DSH 会话自动映射独立 Gemini 对话**（`session`）、**每次新建**（`new`）或**锁定指定对话**（`locked`，支持一键抓取当前 Ego 标签页 URL）。
-- **自定义提问模板与触发时机**：支持在设置页填写 **提问方式**（`askStyle`，支持 `{context}` / `{question}` 占位符）和 **何时调用**（`whenToAsk`），动态注入 DSH 系统提示词。
+- **“问判断、不问操作”提问配方与防拒答规范**：
+  - 支持在设置页自定义 **默认顾问身份**（`defaultRole`）、**提问方式**（`askStyle`，支持 `{role}` / `{context}` / `{tried}` / `{question}` 占位符，默认采用含“退路声明 + 机制级四节输出：核心结论 / 关键理由与权衡 / 潜在风险与盲点 / 备选方案或验证步骤”的配方模板；`context` 或 `tried` 留空时自动剔除对应空章节）和 **何时调用**（`whenToAsk`）。
+  - 默认 `whenToAsk` 注入“问判断，不问操作”核心原则、3 条调用时机以及 6 条防拒答硬规则（要判断不要步骤、列出已试失败路径、只写具体约束不写动机、主动给退路、拆成不超过 4 个独立小问题、去掉“对抗谁”叙事）。
 - **双入口设置页面**：在 DSH 的 **设置 > Gemini 顾问**（`settings.section`）与 **Plugins** 插件详情页（`plugins.bundle.config`）均可直接配置与保存（热更新生效）。
 
 ---

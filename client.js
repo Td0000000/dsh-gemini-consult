@@ -42,8 +42,10 @@ window.__ModuleLoader__.load({
       useCurrentTab: '使用当前网页对话',
       fetchingCurrentTab: '读取中…',
       promptSectionTitle: '提问方式与触发时机',
-      askStyle: '提问方式（支持 {context} 与 {question} 占位符，或填写回答格式要求）',
-      whenToAsk: '何时调用（注入到 DSH 系统提示，指导何时提问）',
+      defaultRole: '默认顾问身份（填充 {role} 占位符，AI 调用时可按问题动态覆盖）',
+      defaultRolePlaceholder: '例如：外部资深技术顾问',
+      askStyle: '提问方式（支持 {role}、{context}、{tried}、{question} 占位符与固定四节输出约束）',
+      whenToAsk: '何时调用与提问规范（注入到 DSH 系统提示：问判断不问操作 / 防拒 6 条硬规则 / 触发时机）',
       limitsSectionTitle: '防封号限流与超时设置',
       minIntervalSec: '最小提问间隔（秒）',
       jitterSec: '随机抖动范围 ±（秒）',
@@ -96,8 +98,10 @@ window.__ModuleLoader__.load({
       useCurrentTab: 'Use current Gemini tab',
       fetchingCurrentTab: 'Reading…',
       promptSectionTitle: 'Consultation Style & Trigger Guidance',
-      askStyle: 'Ask style (supports {context} & {question} placeholders, or formatting instructions)',
-      whenToAsk: 'When to consult (injected into DSH system prompt)',
+      defaultRole: 'Default advisor role (fills {role}; AI can override per question)',
+      defaultRolePlaceholder: 'e.g. Senior Independent Technical Advisor',
+      askStyle: 'Ask style (supports {role}, {context}, {tried}, and {question} placeholders & 4-section judgment structure)',
+      whenToAsk: 'When to consult & rules (system prompt: ask judgment not execution / 6 anti-refusal rules / triggers)',
       limitsSectionTitle: 'Anti-Ban Rate Limits & Timeouts',
       minIntervalSec: 'Minimum interval (sec)',
       jitterSec: 'Random jitter ± (sec)',
@@ -134,7 +138,7 @@ window.__ModuleLoader__.load({
         background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);
         border: 1px solid var(--dsw-alias-border-l2); font: inherit; font-size: 13px;
       }
-      .dsh-gc-textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
+      .dsh-gc-textarea { min-height: 156px; resize: vertical; line-height: 1.5; }
       .dsh-gc-input:focus, .dsh-gc-select:focus, .dsh-gc-textarea:focus {
         outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px;
       }
@@ -161,7 +165,7 @@ window.__ModuleLoader__.load({
 
     const FIELDS = [
       'browser', 'defaultModel', 'defaultThinking', 'conversationMode',
-      'lockedConversation', 'askStyle', 'whenToAsk',
+      'lockedConversation', 'defaultRole', 'askStyle', 'whenToAsk',
       'minIntervalSec', 'jitterSec', 'maxPerHour', 'maxPerDay',
       'cooldownMinutes', 'timeoutSec', 'maxAnswerChars',
     ];
@@ -207,6 +211,7 @@ window.__ModuleLoader__.load({
         defaultThinking: typeof v.defaultThinking === 'string' ? v.defaultThinking : '',
         conversationMode: typeof v.conversationMode === 'string' ? v.conversationMode : 'session',
         lockedConversation: typeof v.lockedConversation === 'string' ? v.lockedConversation : '',
+        defaultRole: typeof v.defaultRole === 'string' ? v.defaultRole : '',
         askStyle: typeof v.askStyle === 'string' ? v.askStyle : '',
         whenToAsk: typeof v.whenToAsk === 'string' ? v.whenToAsk : '',
         minIntervalSec: v.minIntervalSec ?? 30,
@@ -512,6 +517,15 @@ window.__ModuleLoader__.load({
           // 4. Ask style & When to ask
           h('div', { className: 'dsh-gc-card' },
             h('h3', { className: 'dsh-gc-card-title' }, t('promptSectionTitle')),
+            h('div', { className: 'dsh-gc-row' },
+              h('label', { className: 'dsh-gc-label', htmlFor: 'dsh-gc-default-role' }, t('defaultRole')),
+              h('input', {
+                id: 'dsh-gc-default-role', type: 'text', className: 'dsh-gc-input', disabled,
+                placeholder: t('defaultRolePlaceholder'),
+                value: draft.defaultRole,
+                onChange: e => updateField('defaultRole', e.target.value),
+              }),
+            ),
             h('div', { className: 'dsh-gc-row' },
               h('label', { className: 'dsh-gc-label', htmlFor: 'dsh-gc-ask-style' }, t('askStyle')),
               h('textarea', {

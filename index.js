@@ -22,6 +22,7 @@ export const Config = z.object({
     z.const('locked'),
   ]).default(DEFAULTS.conversationMode).volatile(),
   lockedConversation: z.string().default(DEFAULTS.lockedConversation).volatile(),
+  defaultRole: z.string().default(DEFAULTS.defaultRole).volatile(),
   askStyle: z.string().default(DEFAULTS.askStyle).volatile(),
   whenToAsk: z.string().default(DEFAULTS.whenToAsk).volatile(),
   minIntervalSec: z.number().min(5).max(3600).default(DEFAULTS.minIntervalSec).volatile(),
@@ -109,13 +110,21 @@ const TOOL_PARAMETERS_SCHEMA = {
       default: 'ask',
       description: 'Operation: "ask" sends a consultation question; "list_options" returns available Gemini web models, thinking levels, and current conversation status.',
     },
+    role: {
+      type: 'string',
+      description: 'Optional neutral, domain-specific specialist persona for the {role} slot (e.g. "分布式存储方向资深工程师", "数据库性能资深工程师", "技术排期与风险评估顾问"). Omit to use defaultRole.',
+    },
     question: {
       type: 'string',
-      description: 'Required when action="ask". Clear question or decision dilemma to consult Gemini on.',
+      description: 'Required when action="ask". 1-4 independent numbered engineering judgment questions (answerable as "能 / 不能 / 有条件能" or mechanism-level trade-offs; ask for judgment, NOT implementation steps). Do not paste the template manually.',
     },
     context: {
       type: 'string',
-      description: 'Optional concise background summary prepared for the external advisor.',
+      description: 'Optional objective constraints & facts only (3-5 sentences: what is being evaluated, artifacts, logs, metrics, hard constraints) for the {context} slot. No motivation narrative, project goals, stance, or adversarial "bypass X" phrasing.',
+    },
+    tried: {
+      type: 'string',
+      description: 'Optional list of already-attempted failed paths or confirmed conclusions for the {tried} slot ("do not re-suggest"), preventing repeat advice and grounding the engineering review.',
     },
     attachments: {
       type: 'array',
@@ -300,7 +309,7 @@ export function apply(ctx, config) {
   // Register the model-facing advisory tool.
   ctx.effect(() => ctx.tools.register({
     name: 'consult_gemini',
-    description: 'Consult the external Gemini web advisor for a second opinion, architectural review, or troubleshooting help via the user\'s browser.',
+    description: 'Consult the external Gemini web advisor via the user\'s browser as a senior colleague reviewing a technical proposal: ask for mechanism-level engineering judgment ("ask judgment, not execution") with fixed 4-slot output.',
     parameters: TOOL_PARAMETERS_SCHEMA,
     output: {
       schema: TOOL_OUTPUT_SCHEMA,
@@ -326,8 +335,10 @@ export function apply(ctx, config) {
           }
         }
         const out = await service.ask({
+          role: input.role,
           question: input.question,
           context: input.context,
+          tried: input.tried,
           conversation: input.conversation,
           model: input.model,
           thinking: input.thinking,

@@ -106,22 +106,36 @@ test('GeminiConsultService routes session conversations and caches web options',
       (e) => e.code === 'model_unavailable',
     )
 
-    // 3. First ask in session s1 creates new chat & persists mapping + passes timings
-    const r1 = await service.ask({ question: 'q1', model: '4 Neon', thinking: '高', sessionId: 's1' })
+    // 3. First ask in session s1 creates new chat & persists mapping + formats role/tried + passes timings
+    const r1 = await service.ask({
+      role: '分布式系统架构师',
+      context: '单节点队列吞吐 200 RPS',
+      tried: '- 已试过扩大本地内存队列，OOM 风险升高',
+      question: '1. 是否引入分片队列？（能 / 不能 / 有条件能）',
+      model: '4 Neon',
+      thinking: '高',
+      sessionId: 's1',
+    })
     assert.equal(r1.ok, true)
     assert.deepEqual(r1.timings, { prepareMs: 20, generateMs: 80, settleMs: 13, postReadMs: 10 })
     assert.equal(askCalls[0].forceNewChat, true)
     assert.equal(askCalls[0].modelId, 'e6fa609c3fa255c0')
+    assert.match(askCalls[0].prompt, /角色：你是分布式系统架构师，请基于客观事实给出机制级独立判断/)
+    assert.match(askCalls[0].prompt, /## 背景\n单节点队列吞吐 200 RPS/)
+    assert.match(askCalls[0].prompt, /## 已确认的结论（不必再建议）\n- 已试过扩大本地内存队列/)
+    assert.match(askCalls[0].prompt, /## 问题\n1\. 是否引入分片队列/)
     assert.equal(await store.getSessionConversation('s1'), 'https://gemini.google.com/app/sessA111')
 
     // Bypass wait interval cleanly by adjusting timestamps directly via queue clear/nextAllowedAt
     service.queue.nextAllowedAt = 0
 
-    // 4. Second ask in session s1 reuses mapped URL
+    // 4. Second ask in session s1 omits role & tried -> falls back to cfg.defaultRole, drops empty tried section & reuses mapped URL
     const r2 = await service.ask({ question: 'q2', sessionId: 's1' })
     assert.equal(r2.ok, true)
     assert.equal(askCalls[1].forceNewChat, false)
     assert.equal(askCalls[1].targetUrl, 'https://gemini.google.com/app/sessA111')
+    assert.match(askCalls[1].prompt, new RegExp(`角色：你是${DEFAULTS.defaultRole}，请基于客观事实给出机制级独立判断`))
+    assert.ok(!askCalls[1].prompt.includes('## 已确认的结论'))
 
     // 5. Empty models list from adapter must NOT overwrite cached webOptions
     fakeAdapter.listOptions = async () => ({ ok: true, spaceId: 9, models: [], thinkingLevels: [] })
