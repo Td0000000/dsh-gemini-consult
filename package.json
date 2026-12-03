@@ -1,0 +1,43 @@
+{
+  "name": "@local/dsh-gemini-consult",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Consult your logged-in Gemini web session via Ego browser as an external advisor for DeepSeek Harness. Currently supports Ego Browser (ego-lite) only.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Td0000000/dsh-gemini-consult.git"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  }
+}

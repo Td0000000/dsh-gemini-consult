@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Gemini web advisor",
+    "description": "Consults your logged-in Gemini web session in Ego browser before major decisions or when troubleshooting gets stuck. Browser limitation: currently supports Ego Browser (ego-lite) only; Chrome, Edge, and other browsers are not yet supported. Registers the consult_gemini tool (supporting text, background context, attachments, per-session or locked conversations, and live web-read model/thinking options) and adds configuration under Settings > Gemini Consult and this bundle's Plugins page. Questions, context, and attached files are sent to gemini.google.com; enforces serial execution (concurrency 1) and configurable rate limits, and pauses for manual intervention on login or verification prompts."
+  }
+}

@@ -1,0 +1,3 @@
+- insert:
+    - id: gemini-consult
+      name: '@local/dsh-gemini-consult'

@@ -1,0 +1,17 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dsh-gemini-consult-grad" x1="6" y1="6" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <mask id="dsh-gemini-consult-cut">
+      <rect width="36" height="36" fill="#FFFFFF"/>
+      <path d="M18 10.5L19.55 15.45L24.5 17L19.55 18.55L18 23.5L16.45 18.55L11.5 17L16.45 15.45L18 10.5Z" fill="#000000"/>
+    </mask>
+  </defs>
+  <path
+    d="M10 7.5H26C27.933 7.5 29.5 9.067 29.5 11V22.5C29.5 24.433 27.933 26 26 26H15.5L10.5 29.8V26H10C8.067 26 6.5 24.433 6.5 22.5V11C6.5 9.067 8.067 7.5 10 7.5Z"
+    fill="url(#dsh-gemini-consult-grad)"
+    mask="url(#dsh-gemini-consult-cut)"
+  />
+</svg>
